@@ -1,57 +1,238 @@
+
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Płockowo – Ogłoszenia lokalne</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#202b3c}
-header{background:#1764a0;color:white;padding:25px 6%;text-align:center}
-header h1{font-size:36px;margin:0}
-header p{margin:8px 0}
-.container{max-width:1000px;margin:25px auto;padding:15px}
-.search{display:flex;gap:10px;margin-bottom:25px}
-input,select{padding:14px;border:1px solid #ddd;border-radius:9px;font-size:15px;width:100%}
-button{background:#1764a0;color:white;border:0;border-radius:9px;padding:14px 22px;font-weight:bold;cursor:pointer}
-.add{display:block;width:100%;margin-bottom:25px;font-size:17px}
-h2{font-size:22px}
-.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.category{background:white;padding:20px 10px;text-align:center;border-radius:12px;cursor:pointer;border:1px solid #e5e8ef}
-.category:hover{border-color:#1764a0}
-.info{background:white;padding:25px;border-radius:12px;margin-top:25px;text-align:center}
-footer{text-align:center;padding:25px;color:#777}
-@media(max-width:600px){.categories{grid-template-columns:repeat(2,1fr)}.search{flex-direction:column}header h1{font-size:29px}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PŁOCKOWO – lokalne ogłoszenia z Płocka i okolic. Mieszkania, samochody, praca, usługi i więcej.">
+  <title>PŁOCKOWO – Ogłoszenia lokalne</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f7fb;
+      color: #17243b;
+    }
+    header {
+      background: #142b4d;
+      color: white;
+      padding: 22px 20px;
+    }
+    .top {
+      max-width: 1100px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .logo {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+    .logo span { color: #ff9b45; }
+    .tagline {
+      color: #d7e1ef;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+    button {
+      border: 0;
+      cursor: pointer;
+      font-weight: bold;
+      border-radius: 9px;
+      padding: 13px 19px;
+      font-size: 15px;
+    }
+    .add-button {
+      background: #ff963e;
+      color: #17243b;
+    }
+    .add-button:hover { background: #ffad68; }
+    main {
+      max-width: 1100px;
+      margin: 35px auto;
+      padding: 0 20px;
+    }
+    .intro {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    h1 {
+      font-size: 32px;
+      margin: 0 0 10px;
+      color: #142b4d;
+    }
+    .intro p {
+      color: #65738a;
+      margin: 0;
+      line-height: 1.5;
+    }
+    .search-box {
+      background: white;
+      padding: 14px;
+      border-radius: 14px;
+      display: flex;
+      gap: 10px;
+      box-shadow: 0 5px 22px rgba(25, 45, 75, .07);
+      margin-bottom: 38px;
+    }
+    .search-box input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid #dce3ed;
+      border-radius: 9px;
+      padding: 14px;
+      font-size: 16px;
+      outline-color: #ff963e;
+    }
+    .search-button {
+      background: #142b4d;
+      color: white;
+    }
+    h2 {
+      color: #142b4d;
+      font-size: 22px;
+      margin-bottom: 18px;
+    }
+    .categories {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .category {
+      background: white;
+      padding: 22px 12px;
+      text-align: center;
+      border-radius: 13px;
+      border: 1px solid #e8edf4;
+      color: #243650;
+      font-weight: bold;
+      cursor: pointer;
+      transition: .2s;
+    }
+    .category:hover {
+      border-color: #ff963e;
+      transform: translateY(-2px);
+    }
+    .category .emoji {
+      display: block;
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+    .listings {
+      margin-top: 40px;
+      background: white;
+      padding: 30px 20px;
+      border-radius: 14px;
+      text-align: center;
+      border: 1px solid #e8edf4;
+    }
+    .listings p {
+      color: #65738a;
+      line-height: 1.6;
+    }
+    .info {
+      margin-top: 30px;
+      background: #eaf0f8;
+      padding: 22px;
+      border-radius: 13px;
+      text-align: center;
+      line-height: 1.6;
+    }
+    .info strong { color: #142b4d; }
+    footer {
+      text-align: center;
+      padding: 25px 15px;
+      color: #7a8799;
+      font-size: 13px;
+    }
+    @media (max-width: 650px) {
+      .categories { grid-template-columns: repeat(2, 1fr); }
+      .search-box { flex-direction: column; }
+      .search-box button { width: 100%; }
+      h1 { font-size: 26px; }
+      .top { justify-content: center; text-align: center; }
+      .logo { font-size: 27px; }
+    }
+  </style>
 </head>
 <body>
+
 <header>
-<h1>PŁOCKOWO</h1>
-<p>Ogłoszenia z Płocka i okolic</p>
+  <div class="top">
+    <div>
+      <div class="logo">PŁOCK<span>OWO</span></div>
+      <div class="tagline">Ogłoszenia z Płocka i okolic</div>
+    </div>
+    <button class="add-button" onclick="alert('Formularz dodawania ogłoszeń przygotujemy w kolejnym kroku!')">
+      + Dodaj ogłoszenie
+    </button>
+  </div>
 </header>
-<div class="container">
-<div class="search">
-<input type="text" placeholder="Czego szukasz?">
-<button>Szukaj</button>
-</div>
-<button class="add" onclick="alert('Formularz dodawania ogłoszeń przygotujemy w następnym kroku!')">+ DODAJ OGŁOSZENIE</button>
-<h2>Przeglądaj kategorie</h2>
-<div class="categories">
-<div class="category">🏠<br>Mieszkania</div>
-<div class="category">🚗<br>Motoryzacja</div>
-<div class="category">🔧<br>Usługi</div>
-<div class="category">💼<br>Praca</div>
-<div class="category">🛋️<br>Dom i ogród</div>
-<div class="category">📱<br>Elektronika</div>
-<div class="category">👶<br>Dla dzieci</div>
-<div class="category">📦<br>Pozostałe</div>
-</div>
-<div class="info">
-<h2>Ogłoszenia lokalne w jednym miejscu!</h2>
-<p>Dodawaj, szukaj i sprzedawaj w Płocku i okolicach.</p>
-<p><strong>Publikacja ogłoszenia już od 7,99 zł / 30 dni.</strong></p>
-</div>
-</div>
-<footer>© 2026 Płockowo – Ogłoszenia lokalne</footer>
+
+<main>
+  <section class="intro">
+    <h1>Znajdź to, czego szukasz!</h1>
+    <p>Lokalne ogłoszenia. Blisko Ciebie. W jednym miejscu.</p>
+  </section>
+
+  <div class="search-box">
+    <input id="search" type="text" placeholder="Czego szukasz? Np. mieszkanie, samochód...">
+    <button class="search-button" onclick="searchListings()">Szukaj</button>
+  </div>
+
+  <section>
+    <h2>Przeglądaj kategorie</h2>
+    <div class="categories">
+      <div class="category" onclick="chooseCategory('Mieszkania')"><span class="emoji">🏠</span>Mieszkania</div>
+      <div class="category" onclick="chooseCategory('Motoryzacja')"><span class="emoji">🚗</span>Motoryzacja</div>
+      <div class="category" onclick="chooseCategory('Usługi')"><span class="emoji">🔧</span>Usługi</div>
+      <div class="category" onclick="chooseCategory('Praca')"><span class="emoji">💼</span>Praca</div>
+      <div class="category" onclick="chooseCategory('Dom i ogród')"><span class="emoji">🌿</span>Dom i ogród</div>
+      <div class="category" onclick="chooseCategory('Elektronika')"><span class="emoji">📱</span>Elektronika</div>
+      <div class="category" onclick="chooseCategory('Dla dzieci')"><span class="emoji">🧸</span>Dla dzieci</div>
+      <div class="category" onclick="chooseCategory('Pozostałe')"><span class="emoji">📦</span>Pozostałe</div>
+    </div>
+  </section>
+
+  <section class="listings" id="listings">
+    <h2>Najnowsze ogłoszenia</h2>
+    <p>Już wkrótce znajdziesz tutaj ogłoszenia mieszkańców Płocka i okolic.</p>
+    <button class="add-button" onclick="alert('Formularz dodawania ogłoszeń przygotujemy w kolejnym kroku!')">
+      Dodaj pierwsze ogłoszenie
+    </button>
+  </section>
+
+  <section class="info">
+    <strong>Twoje lokalne ogłoszenia w PŁOCKOWIE</strong><br>
+    Prosto, wygodnie i blisko Ciebie.<br>
+    Podstawowe ogłoszenie już od 7,99 zł / 30 dni.
+  </section>
+</main>
+
+<footer>
+  © 2026 PŁOCKOWO – Ogłoszenia lokalne z Płocka i okolic
+</footer>
+
+<script>
+  function chooseCategory(category) {
+    document.getElementById('search').value = category;
+    document.getElementById('listings').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function searchListings() {
+    const phrase = document.getElementById('search').value.trim();
+    if (!phrase) {
+      alert('Wpisz, czego szukasz.');
+      return;
+    }
+    alert('Wyszukiwanie ogłoszeń dodamy w kolejnym etapie.');
+  }
+</script>
+
 </body>
 </html>
