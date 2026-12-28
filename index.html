@@ -2,237 +2,348 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="PŁOCKOWO – lokalne ogłoszenia z Płocka i okolic. Mieszkania, samochody, praca, usługi i więcej.">
-  <title>PŁOCKOWO – Ogłoszenia lokalne</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f5f7fb;
-      color: #17243b;
-    }
-    header {
-      background: #142b4d;
-      color: white;
-      padding: 22px 20px;
-    }
-    .top {
-      max-width: 1100px;
-      margin: auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .logo {
-      font-size: 30px;
-      font-weight: 800;
-      letter-spacing: 1px;
-    }
-    .logo span { color: #ff9b45; }
-    .tagline {
-      color: #d7e1ef;
-      font-size: 14px;
-      margin-top: 5px;
-    }
-    button {
-      border: 0;
-      cursor: pointer;
-      font-weight: bold;
-      border-radius: 9px;
-      padding: 13px 19px;
-      font-size: 15px;
-    }
-    .add-button {
-      background: #ff963e;
-      color: #17243b;
-    }
-    .add-button:hover { background: #ffad68; }
-    main {
-      max-width: 1100px;
-      margin: 35px auto;
-      padding: 0 20px;
-    }
-    .intro {
-      text-align: center;
-      margin-bottom: 30px;
-    }
-    h1 {
-      font-size: 32px;
-      margin: 0 0 10px;
-      color: #142b4d;
-    }
-    .intro p {
-      color: #65738a;
-      margin: 0;
-      line-height: 1.5;
-    }
-    .search-box {
-      background: white;
-      padding: 14px;
-      border-radius: 14px;
-      display: flex;
-      gap: 10px;
-      box-shadow: 0 5px 22px rgba(25, 45, 75, .07);
-      margin-bottom: 38px;
-    }
-    .search-box input {
-      flex: 1;
-      min-width: 0;
-      border: 1px solid #dce3ed;
-      border-radius: 9px;
-      padding: 14px;
-      font-size: 16px;
-      outline-color: #ff963e;
-    }
-    .search-button {
-      background: #142b4d;
-      color: white;
-    }
-    h2 {
-      color: #142b4d;
-      font-size: 22px;
-      margin-bottom: 18px;
-    }
-    .categories {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-    }
-    .category {
-      background: white;
-      padding: 22px 12px;
-      text-align: center;
-      border-radius: 13px;
-      border: 1px solid #e8edf4;
-      color: #243650;
-      font-weight: bold;
-      cursor: pointer;
-      transition: .2s;
-    }
-    .category:hover {
-      border-color: #ff963e;
-      transform: translateY(-2px);
-    }
-    .category .emoji {
-      display: block;
-      font-size: 28px;
-      margin-bottom: 10px;
-    }
-    .listings {
-      margin-top: 40px;
-      background: white;
-      padding: 30px 20px;
-      border-radius: 14px;
-      text-align: center;
-      border: 1px solid #e8edf4;
-    }
-    .listings p {
-      color: #65738a;
-      line-height: 1.6;
-    }
-    .info {
-      margin-top: 30px;
-      background: #eaf0f8;
-      padding: 22px;
-      border-radius: 13px;
-      text-align: center;
-      line-height: 1.6;
-    }
-    .info strong { color: #142b4d; }
-    footer {
-      text-align: center;
-      padding: 25px 15px;
-      color: #7a8799;
-      font-size: 13px;
-    }
-    @media (max-width: 650px) {
-      .categories { grid-template-columns: repeat(2, 1fr); }
-      .search-box { flex-direction: column; }
-      .search-box button { width: 100%; }
-      h1 { font-size: 26px; }
-      .top { justify-content: center; text-align: center; }
-      .logo { font-size: 27px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="PŁOCKOWO – lokalne ogłoszenia z Płocka i okolic.">
+<title>PŁOCKOWO – Ogłoszenia lokalne</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f7fb;color:#17243b}
+header{background:#142b4d;color:white;padding:22px 20px}
+.top{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{font-size:30px;font-weight:800;letter-spacing:1px}
+.logo span{color:#ff9b45}
+.tagline{color:#d7e1ef;font-size:14px;margin-top:5px}
+button{border:0;cursor:pointer;font-weight:bold;border-radius:9px;padding:12px 17px;font-size:15px}
+button:disabled{opacity:.5;cursor:wait}
+.add-button{background:#ff963e;color:#17243b}
+main{max-width:1100px;margin:35px auto;padding:0 20px}
+.intro{text-align:center;margin-bottom:30px}
+h1{font-size:32px;margin:0 0 10px;color:#142b4d}
+.intro p,.muted{color:#65738a;line-height:1.5}
+.search-box{background:white;padding:14px;border-radius:14px;display:flex;gap:10px;margin-bottom:30px}
+input,select,textarea{width:100%;border:1px solid #dce3ed;border-radius:9px;padding:13px;font-size:15px;font-family:Arial}
+.search-box input{flex:1;min-width:0}
+.search-button{background:#142b4d;color:white}
+h2{color:#142b4d;font-size:22px;margin-bottom:18px}
+.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.category{background:white;padding:20px 12px;text-align:center;border-radius:13px;border:1px solid #e8edf4;color:#243650;font-weight:bold;cursor:pointer}
+.category:hover{border-color:#ff963e}
+.emoji{display:block;font-size:28px;margin-bottom:10px}
+.panel{margin-top:30px;background:white;padding:24px;border-radius:14px;border:1px solid #e8edf4}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .full{grid-column:1/-1}
+.form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.primary{background:#142b4d;color:white}
+.secondary{background:#eaf0f8;color:#142b4d}
+.status{padding:12px;border-radius:9px;background:#eaf0f8;margin:12px 0;line-height:1.5}
+.listing-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.listing-card{background:white;border:1px solid #e8edf4;border-radius:12px;padding:18px}
+.listing-card h3{margin:0 0 9px;color:#142b4d}
+.price{font-size:20px;font-weight:bold;color:#d87525;margin:10px 0}
+.listing-card p{line-height:1.5;overflow-wrap:anywhere}
+.info{margin-top:30px;background:#eaf0f8;padding:22px;border-radius:13px;text-align:center;line-height:1.6}
+footer{text-align:center;padding:25px 15px;color:#7a8799;font-size:13px}
+.hidden{display:none!important}
+@media(max-width:650px){
+.categories{grid-template-columns:repeat(2,1fr)}
+.search-box{flex-direction:column}
+.search-box button{width:100%}
+h1{font-size:26px}
+.top{justify-content:center;text-align:center}
+.form-grid,.listing-grid{grid-template-columns:1fr}
+.form-grid .full{grid-column:auto}
+}
+</style>
 </head>
 <body>
-
 <header>
-  <div class="top">
-    <div>
-      <div class="logo">PŁOCK<span>OWO</span></div>
-      <div class="tagline">Ogłoszenia z Płocka i okolic</div>
-    </div>
-    <button class="add-button" onclick="alert('Formularz dodawania ogłoszeń przygotujemy w kolejnym kroku!')">
-      + Dodaj ogłoszenie
-    </button>
-  </div>
+<div class="top">
+<div>
+<div class="logo">PŁOCK<span>OWO</span></div>
+<div class="tagline">Ogłoszenia z Płocka i okolic</div>
+</div>
+<button class="add-button" onclick="showAccount()">Zaloguj się / Zarejestruj</button>
+</div>
 </header>
 
 <main>
-  <section class="intro">
-    <h1>Znajdź to, czego szukasz!</h1>
-    <p>Lokalne ogłoszenia. Blisko Ciebie. W jednym miejscu.</p>
-  </section>
+<section class="intro">
+<h1>Znajdź to, czego szukasz!</h1>
+<p>Lokalne ogłoszenia. Blisko Ciebie. W jednym miejscu.</p>
+</section>
 
-  <div class="search-box">
-    <input id="search" type="text" placeholder="Czego szukasz? Np. mieszkanie, samochód...">
-    <button class="search-button" onclick="searchListings()">Szukaj</button>
-  </div>
+<div class="search-box">
+<input id="search" type="text" placeholder="Czego szukasz? Np. mieszkanie, samochód...">
+<button class="search-button" onclick="loadListings()">Szukaj</button>
+</div>
 
-  <section>
-    <h2>Przeglądaj kategorie</h2>
-    <div class="categories">
-      <div class="category" onclick="chooseCategory('Mieszkania')"><span class="emoji">🏠</span>Mieszkania</div>
-      <div class="category" onclick="chooseCategory('Motoryzacja')"><span class="emoji">🚗</span>Motoryzacja</div>
-      <div class="category" onclick="chooseCategory('Usługi')"><span class="emoji">🔧</span>Usługi</div>
-      <div class="category" onclick="chooseCategory('Praca')"><span class="emoji">💼</span>Praca</div>
-      <div class="category" onclick="chooseCategory('Dom i ogród')"><span class="emoji">🌿</span>Dom i ogród</div>
-      <div class="category" onclick="chooseCategory('Elektronika')"><span class="emoji">📱</span>Elektronika</div>
-      <div class="category" onclick="chooseCategory('Dla dzieci')"><span class="emoji">🧸</span>Dla dzieci</div>
-      <div class="category" onclick="chooseCategory('Pozostałe')"><span class="emoji">📦</span>Pozostałe</div>
-    </div>
-  </section>
+<section>
+<h2>Przeglądaj kategorie</h2>
+<div class="categories">
+<div class="category" onclick="chooseCategory('Mieszkania')"><span class="emoji">🏠</span>Mieszkania</div>
+<div class="category" onclick="chooseCategory('Motoryzacja')"><span class="emoji">🚗</span>Motoryzacja</div>
+<div class="category" onclick="chooseCategory('Usługi')"><span class="emoji">🔧</span>Usługi</div>
+<div class="category" onclick="chooseCategory('Praca')"><span class="emoji">💼</span>Praca</div>
+<div class="category" onclick="chooseCategory('Dom i ogród')"><span class="emoji">🌿</span>Dom i ogród</div>
+<div class="category" onclick="chooseCategory('Elektronika')"><span class="emoji">📱</span>Elektronika</div>
+<div class="category" onclick="chooseCategory('Dla dzieci')"><span class="emoji">🧸</span>Dla dzieci</div>
+<div class="category" onclick="chooseCategory('Pozostałe')"><span class="emoji">📦</span>Pozostałe</div>
+</div>
+</section>
 
-  <section class="listings" id="listings">
-    <h2>Najnowsze ogłoszenia</h2>
-    <p>Już wkrótce znajdziesz tutaj ogłoszenia mieszkańców Płocka i okolic.</p>
-    <button class="add-button" onclick="alert('Formularz dodawania ogłoszeń przygotujemy w kolejnym kroku!')">
-      Dodaj pierwsze ogłoszenie
-    </button>
-  </section>
+<section class="panel hidden" id="account">
+<h2>Konto użytkownika</h2>
+<p class="muted">Zaloguj się lub utwórz konto, aby dodawać ogłoszenia.</p>
+<div class="form-grid">
+<input class="full" id="email" type="email" placeholder="Adres e-mail">
+<input class="full" id="password" type="password" placeholder="Hasło (minimum 6 znaków)">
+</div>
+<div class="form-actions">
+<button class="primary" onclick="signUp()">Utwórz konto</button>
+<button class="secondary" onclick="signIn()">Zaloguj się</button>
+<button class="secondary hidden" id="logoutButton" onclick="signOut()">Wyloguj się</button>
+</div>
+<div id="accountMessage" class="status hidden"></div>
+</section>
 
-  <section class="info">
-    <strong>Twoje lokalne ogłoszenia w PŁOCKOWIE</strong><br>
-    Prosto, wygodnie i blisko Ciebie.<br>
-    Podstawowe ogłoszenie już od 7,99 zł / 30 dni.
-  </section>
+<section class="panel hidden" id="addPanel">
+<h2>Dodaj ogłoszenie</h2>
+<p class="muted">Po wysłaniu ogłoszenie będzie oczekiwało na zatwierdzenie.</p>
+<form id="listingForm">
+<div class="form-grid">
+<input class="full" id="title" maxlength="100" required placeholder="Tytuł ogłoszenia">
+<select id="category" required>
+<option value="">Wybierz kategorię</option>
+<option>Mieszkania</option>
+<option>Motoryzacja</option>
+<option>Usługi</option>
+<option>Praca</option>
+<option>Dom i ogród</option>
+<option>Elektronika</option>
+<option>Dla dzieci</option>
+<option>Pozostałe</option>
+</select>
+<input id="price" type="number" min="0" step="0.01" placeholder="Cena w zł (opcjonalnie)">
+<input id="location" required placeholder="Miejscowość">
+<input id="phone" type="tel" placeholder="Telefon kontaktowy">
+<textarea class="full" id="description" rows="4" maxlength="3000" required placeholder="Opis ogłoszenia"></textarea>
+</div>
+<div class="form-actions">
+<button class="add-button" type="submit">Wyślij ogłoszenie</button>
+</div>
+</form>
+<div id="listingMessage" class="status hidden"></div>
+</section>
+
+<section class="panel" id="listings">
+<h2>Najnowsze ogłoszenia</h2>
+<p id="loadingMessage" class="muted">Ładowanie ogłoszeń...</p>
+<div class="listing-grid" id="listingGrid"></div>
+</section>
+
+<section class="info">
+<strong>Twoje lokalne ogłoszenia w PŁOCKOWIE</strong><br>
+Prosto, wygodnie i blisko Ciebie.<br>
+Podstawowe ogłoszenie już od 7,99 zł / 30 dni.
+</section>
 </main>
 
-<footer>
-  © 2026 PŁOCKOWO – Ogłoszenia lokalne z Płocka i okolic
-</footer>
+<footer>© 2026 PŁOCKOWO – Ogłoszenia lokalne z Płocka i okolic</footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  function chooseCategory(category) {
-    document.getElementById('search').value = category;
-    document.getElementById('listings').scrollIntoView({ behavior: 'smooth' });
+const SUPABASE_URL = 'https://moyevhgwojwjkmthcjzc.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_mBeMPzLIe8dcayIaP1S42g_PhjW_tAP';
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentUser = null;
+
+function showMessage(id, message) {
+  const box = document.getElementById(id);
+  box.textContent = message;
+  box.classList.remove('hidden');
+}
+
+function hideMessage(id) {
+  document.getElementById(id).classList.add('hidden');
+}
+
+function showAccount() {
+  document.getElementById('account').classList.remove('hidden');
+  document.getElementById('account').scrollIntoView({behavior:'smooth'});
+}
+
+function chooseCategory(category) {
+  document.getElementById('search').value = category;
+  loadListings();
+  document.getElementById('listings').scrollIntoView({behavior:'smooth'});
+}
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[char]);
+}
+
+function updateAccountView() {
+  document.getElementById('addPanel').classList.toggle('hidden', !currentUser);
+  document.getElementById('logoutButton').classList.toggle('hidden', !currentUser);
+}
+
+async function signUp() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  hideMessage('accountMessage');
+
+  if (!email || password.length < 6) {
+    showMessage('accountMessage','Podaj prawidłowy e-mail i hasło (minimum 6 znaków).');
+    return;
   }
 
-  function searchListings() {
-    const phrase = document.getElementById('search').value.trim();
-    if (!phrase) {
-      alert('Wpisz, czego szukasz.');
-      return;
-    }
-    alert('Wyszukiwanie ogłoszeń dodamy w kolejnym etapie.');
+  const {data,error} = await db.auth.signUp({
+    email,
+    password,
+    options:{emailRedirectTo:window.location.origin}
+  });
+
+  if (error) {
+    showMessage('accountMessage','Nie udało się utworzyć konta: '+error.message);
+    return;
   }
+
+  if (data.session) {
+    showMessage('accountMessage','Konto utworzone. Możesz dodawać ogłoszenia.');
+  } else {
+    showMessage('accountMessage','Konto utworzone. Sprawdź pocztę i potwierdź adres e-mail, aby się zalogować.');
+  }
+}
+
+async function signIn() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  hideMessage('accountMessage');
+
+  const {error} = await db.auth.signInWithPassword({email,password});
+
+  if (error) {
+    showMessage('accountMessage','Nie udało się zalogować: '+error.message);
+    return;
+  }
+
+  showMessage('accountMessage','Zalogowano pomyślnie.');
+}
+
+async function signOut() {
+  const {error} = await db.auth.signOut();
+  if (error) {
+    showMessage('accountMessage','Błąd wylogowania: '+error.message);
+    return;
+  }
+  showMessage('accountMessage','Wylogowano.');
+}
+
+async function loadListings() {
+  const grid = document.getElementById('listingGrid');
+  const loading = document.getElementById('loadingMessage');
+  loading.textContent = 'Ładowanie ogłoszeń...';
+
+  const phrase = document.getElementById('search').value.trim();
+
+  let query = db.from('listings')
+    .select('id,title,description,price,category,location,phone,created_at')
+    .eq('status','approved')
+    .order('created_at',{ascending:false});
+
+  if (phrase) {
+    query = query.or(
+      'title.ilike.%'+phrase.replace(/[%_,]/g,' ')+'%,description.ilike.%'+phrase.replace(/[%_,]/g,' ')+'%,category.ilike.%'+phrase.replace(/[%_,]/g,' ')+'%,location.ilike.%'+phrase.replace(/[%_,]/g,' ')+'%'
+    );
+  }
+
+  const {data,error} = await query;
+
+  if (error) {
+    loading.textContent = 'Nie udało się pobrać ogłoszeń. Spróbuj ponownie później.';
+    return;
+  }
+
+  grid.innerHTML = '';
+
+  if (!data || data.length === 0) {
+    loading.textContent = phrase
+      ? 'Nie znaleziono pasujących ogłoszeń.'
+      : 'Nie ma jeszcze zatwierdzonych ogłoszeń. Dodaj pierwsze!';
+    return;
+  }
+
+  loading.textContent = '';
+
+  data.forEach(item => {
+    const card = document.createElement('article');
+    card.className = 'listing-card';
+    const price = item.price === null ? 'Cena do uzgodnienia' :
+      Number(item.price).toLocaleString('pl-PL')+' zł';
+
+    card.innerHTML = `
+      <h3>${escapeHTML(item.title)}</h3>
+      <div class="muted">${escapeHTML(item.category)} · ${escapeHTML(item.location)}</div>
+      <div class="price">${escapeHTML(price)}</div>
+      <p>${escapeHTML(item.description)}</p>
+      ${item.phone ? `<p>Telefon: ${escapeHTML(item.phone)}</p>` : ''}
+    `;
+    grid.appendChild(card);
+  });
+}
+
+document.getElementById('listingForm').addEventListener('submit',async event => {
+  event.preventDefault();
+  hideMessage('listingMessage');
+
+  if (!currentUser) {
+    showMessage('listingMessage','Najpierw zaloguj się na swoje konto.');
+    return;
+  }
+
+  const priceText = document.getElementById('price').value.trim();
+
+  const listing = {
+    title:document.getElementById('title').value.trim(),
+    description:document.getElementById('description').value.trim(),
+    category:document.getElementById('category').value,
+    location:document.getElementById('location').value.trim(),
+    phone:document.getElementById('phone').value.trim() || null,
+    price:priceText ? Number(priceText) : null,
+    user_id:currentUser.id,
+    contact_email:currentUser.email,
+    status:'pending',
+    expires_at:new Date(Date.now()+30*24*60*60*1000).toISOString()
+  };
+
+  const {error} = await db.from('listings').insert(listing);
+
+  if (error) {
+    showMessage('listingMessage','Nie udało się wysłać ogłoszenia: '+error.message);
+    return;
+  }
+
+  document.getElementById('listingForm').reset();
+  showMessage('listingMessage','Ogłoszenie zostało wysłane do sprawdzenia. Pojawi się na stronie po zatwierdzeniu.');
+});
+
+db.auth.onAuthStateChange((_event,session) => {
+  currentUser = session?.user ?? null;
+  updateAccountView();
+});
+
+async function start() {
+  const {data} = await db.auth.getSession();
+  currentUser = data.session?.user ?? null;
+  updateAccountView();
+  await loadListings();
+}
+
+start();
 </script>
-
 </body>
 </html>
