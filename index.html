@@ -344,6 +344,100 @@ async function start() {
 }
 
 start();
+  async function loadAdminPanel() {
+  const panel = document.getElementById('adminPanel');
+  const message = document.getElementById('adminMessage');
+  const container = document.getElementById('pendingListings');
+
+  const { data: sessionData } = await db.auth.getSession();
+  const user = sessionData.session?.user;
+
+  if (!user) return;
+
+  const { data: admin, error: adminError } = await db
+    .from('admins')
+    .select('user_id')
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  if (adminError || !admin) return;
+
+  panel.style.display = 'block';
+
+  async function showPending() {
+    const { data, error } = await db
+      .from('listings')
+      .select('*')
+      .eq('status', 'pending')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      message.textContent = 'Błąd: ' + error.message;
+      return;
+    }
+
+    container.innerHTML = '';
+
+    if (!data || data.length === 0) {
+      container.textContent = 'Brak ogłoszeń do sprawdzenia.';
+      return;
+    }
+
+    data.forEach(item => {
+      const card = document.createElement('article');
+      card.style.cssText = 'border:1px solid #ccc;padding:15px;margin:12px 0;border-radius:8px;';
+
+      const title = document.createElement('h3');
+      title.textContent = item.title;
+
+      const description = document.createElement('p');
+      description.textContent = item.description || '';
+
+      const approve = document.createElement('button');
+      approve.textContent = 'Zatwierdź';
+      approve.onclick = () => changeStatus(item.id, 'approved');
+
+      const reject = document.createElement('button');
+      reject.textContent = 'Odrzuć';
+      reject.style.marginLeft = '10px';
+      reject.onclick = () => changeStatus(item.id, 'rejected');
+
+      card.append(title, description, approve, reject);
+      container.appendChild(card);
+    });
+  }
+
+  async function changeStatus(id, status) {
+    const { error } = await db
+      .from('listings')
+      .update({ status })
+      .eq('id', id);
+
+    if (error) {
+      message.textContent = 'Błąd: ' + error.message;
+      return;
+    }
+
+    message.textContent = status === 'approved'
+      ? 'Ogłoszenie zatwierdzone.'
+      : 'Ogłoszenie odrzucone.';
+
+    await showPending();
+    await loadListings();
+  }
+
+  await showPending();
+}
+
+loadAdminPanel();
 </script>
+  
+<section id="adminPanel" style="display:none; padding:20px; margin:20px auto; max-width:900px;">
+  <h2>Panel administratora</h2>
+  <p>Ogłoszenia oczekujące na zatwierdzenie:</p>
+  <div id="adminMessage"></div>
+  <div id="pendingListings"></div>
+</section>
+  
 </body>
 </html>
