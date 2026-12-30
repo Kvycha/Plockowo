@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -36,12 +35,15 @@ h2{color:#142b4d;font-size:22px;margin-bottom:18px}
 .form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .primary{background:#142b4d;color:white}
 .secondary{background:#eaf0f8;color:#142b4d}
-.status{padding:12px;border-radius:9px;background:#eaf0f8;margin:12px 0;line-height:1.5}
+.status{padding:12px;border-radius:9px;background:#eaf0f8;margin:12px 0;line-height:1.5;overflow-wrap:anywhere}
 .listing-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
-.listing-card{background:white;border:1px solid #e8edf4;border-radius:12px;padding:18px}
+.listing-card{background:white;border:1px solid #e8edf4;border-radius:12px;padding:18px;min-width:0}
 .listing-card h3{margin:0 0 9px;color:#142b4d}
 .price{font-size:20px;font-weight:bold;color:#d87525;margin:10px 0}
 .listing-card p{line-height:1.5;overflow-wrap:anywhere}
+.photo-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.photo-gallery img{width:100%;height:145px;object-fit:cover;border-radius:8px;background:#eaf0f8}
+.photo-count{font-size:13px;color:#65738a;margin:5px 0 10px}
 .info{margin-top:30px;background:#eaf0f8;padding:22px;border-radius:13px;text-align:center;line-height:1.6}
 footer{text-align:center;padding:25px 15px;color:#7a8799;font-size:13px}
 .hidden{display:none!important}
@@ -53,6 +55,8 @@ h1{font-size:26px}
 .top{justify-content:center;text-align:center}
 .form-grid,.listing-grid{grid-template-columns:1fr}
 .form-grid .full{grid-column:auto}
+.photo-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+.photo-gallery img{height:130px}
 }
 </style>
 </head>
@@ -115,29 +119,19 @@ h1{font-size:26px}
 <input class="full" id="title" maxlength="100" required placeholder="Tytuł ogłoszenia">
 <select id="category" required>
 <option value="">Wybierz kategorię</option>
-<option>Mieszkania</option>
-<option>Motoryzacja</option>
-<option>Usługi</option>
-<option>Praca</option>
-<option>Dom i ogród</option>
-<option>Elektronika</option>
-<option>Dla dzieci</option>
-<option>Pozostałe</option>
+<option>Mieszkania</option><option>Motoryzacja</option><option>Usługi</option><option>Praca</option>
+<option>Dom i ogród</option><option>Elektronika</option><option>Dla dzieci</option><option>Pozostałe</option>
 </select>
 <input id="price" type="number" min="0" step="0.01" placeholder="Cena w zł (opcjonalnie)">
 <input id="location" required placeholder="Miejscowość">
 <input id="phone" type="tel" placeholder="Telefon kontaktowy">
 <textarea class="full" id="description" rows="4" maxlength="3000" required placeholder="Opis ogłoszenia"></textarea>
-  <label for="listingImages">Zdjęcia ogłoszenia (maksymalnie 10)</label>
-<input
-  type="file"
-  id="listingImages"
-  accept="image/*"
-  multiple
->
+<label class="full" for="listingImages">Zdjęcia ogłoszenia (maksymalnie 10)</label>
+<input class="full" type="file" id="listingImages" accept="image/*" multiple>
+<p class="muted full" id="imageHint">Możesz wybrać maksymalnie 10 zdjęć.</p>
 </div>
 <div class="form-actions">
-<button class="add-button" type="submit">Wyślij ogłoszenie</button>
+<button class="add-button" id="submitListingButton" type="submit">Wyślij ogłoszenie</button>
 </div>
 </form>
 <div id="listingMessage" class="status hidden"></div>
@@ -158,11 +152,18 @@ Podstawowe ogłoszenie już od 7,99 zł / 30 dni.
 
 <footer>© 2026 PŁOCKOWO – Ogłoszenia lokalne z Płocka i okolic</footer>
 
+<section id="adminPanel" style="display:none;padding:20px;margin:20px auto;max-width:900px;">
+<h2>Panel administratora</h2>
+<p>Ogłoszenia oczekujące na zatwierdzenie:</p>
+<div id="adminMessage"></div>
+<div id="pendingListings"></div>
+</section>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = 'https://moyevhgwojwjkmthcjzc.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_mBeMPzLIe8dcayIaP1S42g_PhjW_tAP';
-
+const STORAGE_BUCKET = 'listing-images';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null;
 
@@ -171,76 +172,56 @@ function showMessage(id, message) {
   box.textContent = message;
   box.classList.remove('hidden');
 }
-
 function hideMessage(id) {
   document.getElementById(id).classList.add('hidden');
 }
-
 function showAccount() {
   document.getElementById('account').classList.remove('hidden');
   document.getElementById('account').scrollIntoView({behavior:'smooth'});
 }
-
 function chooseCategory(category) {
   document.getElementById('search').value = category;
   loadListings();
   document.getElementById('listings').scrollIntoView({behavior:'smooth'});
 }
-
 function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   })[char]);
 }
-
 function updateAccountView() {
   document.getElementById('addPanel').classList.toggle('hidden', !currentUser);
   document.getElementById('logoutButton').classList.toggle('hidden', !currentUser);
 }
-
 async function signUp() {
   const email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;
   hideMessage('accountMessage');
-
   if (!email || password.length < 6) {
     showMessage('accountMessage','Podaj prawidłowy e-mail i hasło (minimum 6 znaków).');
     return;
   }
-
   const {data,error} = await db.auth.signUp({
-    email,
-    password,
-    options:{emailRedirectTo:window.location.origin}
+    email, password, options:{emailRedirectTo:window.location.origin}
   });
-
   if (error) {
     showMessage('accountMessage','Nie udało się utworzyć konta: '+error.message);
     return;
   }
-
-  if (data.session) {
-    showMessage('accountMessage','Konto utworzone. Możesz dodawać ogłoszenia.');
-  } else {
-    showMessage('accountMessage','Konto utworzone. Sprawdź pocztę i potwierdź adres e-mail, aby się zalogować.');
-  }
+  if (data.session) showMessage('accountMessage','Konto utworzone. Możesz dodawać ogłoszenia.');
+  else showMessage('accountMessage','Konto utworzone. Sprawdź pocztę i potwierdź adres e-mail, aby się zalogować.');
 }
-
 async function signIn() {
   const email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;
   hideMessage('accountMessage');
-
   const {error} = await db.auth.signInWithPassword({email,password});
-
   if (error) {
     showMessage('accountMessage','Nie udało się zalogować: '+error.message);
     return;
   }
-
   showMessage('accountMessage','Zalogowano pomyślnie.');
 }
-
 async function signOut() {
   const {error} = await db.auth.signOut();
   if (error) {
@@ -250,92 +231,187 @@ async function signOut() {
   showMessage('accountMessage','Wylogowano.');
 }
 
+function getImageUrls(value) {
+  if (!value) return [];
+  if (Array.isArray(value)) return value.filter(url => typeof url === 'string' && url);
+  const text = String(value).trim();
+  if (!text) return [];
+  try {
+    const parsed = JSON.parse(text);
+    if (Array.isArray(parsed)) return parsed.filter(url => typeof url === 'string' && url);
+    if (typeof parsed === 'string') return [parsed];
+  } catch (_) {}
+  return [text]; // zgodność ze starszymi ogłoszeniami z jednym adresem zdjęcia
+}
+
+async function uploadListingImages(files, userId) {
+  const uploadedPaths = [];
+  const publicUrls = [];
+  for (const file of files) {
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const path = `${userId}/${crypto.randomUUID()}-${safeName}`;
+    const {error: uploadError} = await db.storage
+      .from(STORAGE_BUCKET)
+      .upload(path, file, {cacheControl:'3600', upsert:false, contentType:file.type});
+    if (uploadError) {
+      if (uploadedPaths.length) {
+        await db.storage.from(STORAGE_BUCKET).remove(uploadedPaths);
+      }
+      throw new Error(`Nie udało się wysłać pliku "${file.name}": ${uploadError.message}`);
+    }
+    uploadedPaths.push(path);
+    const {data} = db.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+    if (!data || !data.publicUrl) {
+      await db.storage.from(STORAGE_BUCKET).remove(uploadedPaths);
+      throw new Error('Nie udało się uzyskać publicznego adresu zdjęcia.');
+    }
+    publicUrls.push(data.publicUrl);
+  }
+  return {publicUrls, uploadedPaths};
+}
+
 async function loadListings() {
   const grid = document.getElementById('listingGrid');
   const loading = document.getElementById('loadingMessage');
   loading.textContent = 'Ładowanie ogłoszeń...';
-
+  grid.innerHTML = '';
   const phrase = document.getElementById('search').value.trim();
-
   let query = db.from('listings')
-    .select('id,title,description,price,category,location,phone,created_at')
+    .select('id,title,description,price,category,location,phone,created_at,image_url')
     .eq('status','approved')
     .order('created_at',{ascending:false});
-
   if (phrase) {
+    const safePhrase = phrase.replace(/[%_,]/g,' ');
     query = query.or(
-      'title.ilike.%'+phrase.replace(/[%_,]/g,' ')+'%,description.ilike.%'+phrase.replace(/[%_,]/g,' ')+'%,category.ilike.%'+phrase.replace(/[%_,]/g,' ')+'%,location.ilike.%'+phrase.replace(/[%_,]/g,' ')+'%'
+      'title.ilike.%'+safePhrase+'%,description.ilike.%'+safePhrase+'%,category.ilike.%'+safePhrase+'%,location.ilike.%'+safePhrase+'%'
     );
   }
-
   const {data,error} = await query;
-
   if (error) {
-    loading.textContent = 'Nie udało się pobrać ogłoszeń. Spróbuj ponownie później.';
+    loading.textContent = 'Nie udało się pobrać ogłoszeń: '+error.message;
     return;
   }
-
-  grid.innerHTML = '';
-
   if (!data || data.length === 0) {
     loading.textContent = phrase
       ? 'Nie znaleziono pasujących ogłoszeń.'
       : 'Nie ma jeszcze zatwierdzonych ogłoszeń. Dodaj pierwsze!';
     return;
   }
-
   loading.textContent = '';
-
   data.forEach(item => {
     const card = document.createElement('article');
     card.className = 'listing-card';
     const price = item.price === null ? 'Cena do uzgodnienia' :
       Number(item.price).toLocaleString('pl-PL')+' zł';
+    const title = document.createElement('h3');
+    title.textContent = item.title || '';
+    const meta = document.createElement('div');
+    meta.className = 'muted';
+    meta.textContent = `${item.category || ''} · ${item.location || ''}`;
+    const priceEl = document.createElement('div');
+    priceEl.className = 'price';
+    priceEl.textContent = price;
+    const description = document.createElement('p');
+    description.textContent = item.description || '';
+    card.append(title, meta, priceEl);
 
-    card.innerHTML = `
-      <h3>${escapeHTML(item.title)}</h3>
-      <div class="muted">${escapeHTML(item.category)} · ${escapeHTML(item.location)}</div>
-      <div class="price">${escapeHTML(price)}</div>
-      <p>${escapeHTML(item.description)}</p>
-      ${item.phone ? `<p>Telefon: ${escapeHTML(item.phone)}</p>` : ''}
-    `;
+    const urls = getImageUrls(item.image_url);
+    if (urls.length) {
+      const gallery = document.createElement('div');
+      gallery.className = 'photo-gallery';
+      urls.slice(0,10).forEach(url => {
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = 'Zdjęcie ogłoszenia';
+        img.loading = 'lazy';
+        img.onerror = () => { img.style.display = 'none'; };
+        gallery.appendChild(img);
+      });
+      card.appendChild(gallery);
+      const count = document.createElement('div');
+      count.className = 'photo-count';
+      count.textContent = `Zdjęć: ${urls.length}`;
+      card.appendChild(count);
+    }
+    card.appendChild(description);
+    if (item.phone) {
+      const phone = document.createElement('p');
+      phone.textContent = 'Telefon: '+item.phone;
+      card.appendChild(phone);
+    }
     grid.appendChild(card);
   });
 }
 
-document.getElementById('listingForm').addEventListener('submit',async event => {
+document.getElementById('listingImages').addEventListener('change', event => {
+  const files = Array.from(event.target.files || []);
+  const hint = document.getElementById('imageHint');
+  if (files.length > 10) {
+    event.target.value = '';
+    hint.textContent = 'Wybrano więcej niż 10 zdjęć. Wybierz maksymalnie 10.';
+    return;
+  }
+  const tooLarge = files.find(file => !file.type.startsWith('image/'));
+  if (tooLarge) {
+    event.target.value = '';
+    hint.textContent = 'Można dodawać tylko pliki graficzne.';
+    return;
+  }
+  hint.textContent = `Wybrano zdjęć: ${files.length} / 10`;
+});
+
+document.getElementById('listingForm').addEventListener('submit', async event => {
   event.preventDefault();
   hideMessage('listingMessage');
-
   if (!currentUser) {
     showMessage('listingMessage','Najpierw zaloguj się na swoje konto.');
     return;
   }
-
-  const priceText = document.getElementById('price').value.trim();
-
-  const listing = {
-    title:document.getElementById('title').value.trim(),
-    description:document.getElementById('description').value.trim(),
-    category:document.getElementById('category').value,
-    location:document.getElementById('location').value.trim(),
-    phone:document.getElementById('phone').value.trim() || null,
-    price:priceText ? Number(priceText) : null,
-    user_id:currentUser.id,
-    contact_email:currentUser.email,
-    status:'pending',
-    expires_at:new Date(Date.now()+30*24*60*60*1000).toISOString()
-  };
-
-  const {error} = await db.from('listings').insert(listing);
-
-  if (error) {
-    showMessage('listingMessage','Nie udało się wysłać ogłoszenia: '+error.message);
+  const imageInput = document.getElementById('listingImages');
+  const files = Array.from(imageInput.files || []);
+  if (files.length > 10) {
+    showMessage('listingMessage','Możesz dodać maksymalnie 10 zdjęć.');
     return;
   }
-
-  document.getElementById('listingForm').reset();
-  showMessage('listingMessage','Ogłoszenie zostało wysłane do sprawdzenia. Pojawi się na stronie po zatwierdzeniu.');
+  const submitButton = document.getElementById('submitListingButton');
+  submitButton.disabled = true;
+  submitButton.textContent = 'Wysyłanie...';
+  let uploadedPaths = [];
+  try {
+    let imageUrls = [];
+    if (files.length) {
+      const uploaded = await uploadListingImages(files, currentUser.id);
+      imageUrls = uploaded.publicUrls;
+      uploadedPaths = uploaded.uploadedPaths;
+    }
+    const priceText = document.getElementById('price').value.trim();
+    const listing = {
+      title:document.getElementById('title').value.trim(),
+      description:document.getElementById('description').value.trim(),
+      category:document.getElementById('category').value,
+      location:document.getElementById('location').value.trim(),
+      phone:document.getElementById('phone').value.trim() || null,
+      price:priceText ? Number(priceText) : null,
+      user_id:currentUser.id,
+      contact_email:currentUser.email,
+      status:'pending',
+      expires_at:new Date(Date.now()+30*24*60*60*1000).toISOString(),
+      image_url:imageUrls.length ? JSON.stringify(imageUrls) : null
+    };
+    const {error} = await db.from('listings').insert(listing);
+    if (error) {
+      if (uploadedPaths.length) await db.storage.from(STORAGE_BUCKET).remove(uploadedPaths);
+      throw new Error('Zdjęcia wysłano, ale nie udało się zapisać ogłoszenia: '+error.message);
+    }
+    document.getElementById('listingForm').reset();
+    document.getElementById('imageHint').textContent = 'Możesz wybrać maksymalnie 10 zdjęć.';
+    showMessage('listingMessage',`Ogłoszenie wysłane do sprawdzenia. Wysłano zdjęć: ${imageUrls.length}. Pojawi się na stronie po zatwierdzeniu.`);
+  } catch (error) {
+    showMessage('listingMessage','Nie udało się wysłać ogłoszenia: '+(error.message || 'Nieznany błąd.'));
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = 'Wyślij ogłoszenie';
+  }
 });
 
 db.auth.onAuthStateChange((_event,session) => {
@@ -349,102 +425,78 @@ async function start() {
   updateAccountView();
   await loadListings();
 }
-
 start();
-  async function loadAdminPanel() {
+
+async function loadAdminPanel() {
   const panel = document.getElementById('adminPanel');
   const message = document.getElementById('adminMessage');
   const container = document.getElementById('pendingListings');
-
-  const { data: sessionData } = await db.auth.getSession();
+  const {data: sessionData} = await db.auth.getSession();
   const user = sessionData.session?.user;
-
   if (!user) return;
-
-  const { data: admin, error: adminError } = await db
-    .from('admins')
-    .select('user_id')
-    .eq('user_id', user.id)
-    .maybeSingle();
-
+  const {data: admin, error: adminError} = await db
+    .from('admins').select('user_id').eq('user_id',user.id).maybeSingle();
   if (adminError || !admin) return;
-
   panel.style.display = 'block';
 
   async function showPending() {
-    const { data, error } = await db
-      .from('listings')
-      .select('*')
-      .eq('status', 'pending')
-      .order('created_at', { ascending: false });
-
+    const {data,error} = await db.from('listings')
+      .select('*').eq('status','pending').order('created_at',{ascending:false});
     if (error) {
-      message.textContent = 'Błąd: ' + error.message;
+      message.textContent = 'Błąd: '+error.message;
       return;
     }
-
     container.innerHTML = '';
-
     if (!data || data.length === 0) {
       container.textContent = 'Brak ogłoszeń do sprawdzenia.';
       return;
     }
-
     data.forEach(item => {
       const card = document.createElement('article');
       card.style.cssText = 'border:1px solid #ccc;padding:15px;margin:12px 0;border-radius:8px;';
-
       const title = document.createElement('h3');
-      title.textContent = item.title;
-
+      title.textContent = item.title || '';
       const description = document.createElement('p');
       description.textContent = item.description || '';
-
+      card.append(title,description);
+      const urls = getImageUrls(item.image_url);
+      if (urls.length) {
+        const gallery = document.createElement('div');
+        gallery.className = 'photo-gallery';
+        urls.slice(0,10).forEach(url => {
+          const img = document.createElement('img');
+          img.src = url;
+          img.alt = 'Zdjęcie ogłoszenia';
+          img.loading = 'lazy';
+          gallery.appendChild(img);
+        });
+        card.appendChild(gallery);
+      }
       const approve = document.createElement('button');
       approve.textContent = 'Zatwierdź';
-      approve.onclick = () => changeStatus(item.id, 'approved');
-
+      approve.onclick = () => changeStatus(item.id,'approved');
       const reject = document.createElement('button');
       reject.textContent = 'Odrzuć';
       reject.style.marginLeft = '10px';
-      reject.onclick = () => changeStatus(item.id, 'rejected');
-
-      card.append(title, description, approve, reject);
+      reject.onclick = () => changeStatus(item.id,'rejected');
+      card.append(approve,reject);
       container.appendChild(card);
     });
   }
 
-  async function changeStatus(id, status) {
-    const { error } = await db
-      .from('listings')
-      .update({ status })
-      .eq('id', id);
-
+  async function changeStatus(id,status) {
+    const {error} = await db.from('listings').update({status}).eq('id',id);
     if (error) {
-      message.textContent = 'Błąd: ' + error.message;
+      message.textContent = 'Błąd: '+error.message;
       return;
     }
-
-    message.textContent = status === 'approved'
-      ? 'Ogłoszenie zatwierdzone.'
-      : 'Ogłoszenie odrzucone.';
-
+    message.textContent = status === 'approved' ? 'Ogłoszenie zatwierdzone.' : 'Ogłoszenie odrzucone.';
     await showPending();
     await loadListings();
   }
-
   await showPending();
 }
-
-document.addEventListener('DOMContentLoaded', loadAdminPanel);
+document.addEventListener('DOMContentLoaded',loadAdminPanel);
 </script>
-  
-<section id="adminPanel" style="display:none; padding:20px; margin:20px auto; max-width:900px;">
-  <h2>Panel administratora</h2>
-  <p>Ogłoszenia oczekujące na zatwierdzenie:</p>
-  <div id="adminMessage"></div>
-  <div id="pendingListings"></div>
-</section>
-  
 </body>
 </html>
