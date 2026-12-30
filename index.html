@@ -42,121 +42,139 @@ h2{color:#142b4d;font-size:22px;margin-bottom:18px}
 .price{font-size:20px;font-weight:bold;color:#d87525;margin:10px 0}
 .listing-card p{line-height:1.5;overflow-wrap:anywhere}
 .photo-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
-.photo-gallery img{width:100%;height:145px;object-fit:cover;border-radius:8px;background:#eaf0f8}
+.photo-gallery img{width:100%;height:145px;object-fit:cover;border-radius:8px;background:#eaf0f8;cursor:zoom-in}
 .photo-count{font-size:13px;color:#65738a;margin:5px 0 10px}
+.lightbox{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);align-items:center;justify-content:center;padding:55px 15px}
+.lightbox.open{display:flex}
+.lightbox img{max-width:95%;max-height:85vh;object-fit:contain}
+.lightbox button{position:absolute;background:#fff;color:#142b4d;font-size:22px}
+.lightbox-close{top:15px;right:15px}
+.lightbox-prev{left:15px;top:50%;transform:translateY(-50%)}
+.lightbox-next{right:15px;top:50%;transform:translateY(-50%)}
+.lightbox-counter{position:absolute;bottom:15px;color:white;font-size:16px}
 .info{margin-top:30px;background:#eaf0f8;padding:22px;border-radius:13px;text-align:center;line-height:1.6}
 footer{text-align:center;padding:25px 15px;color:#7a8799;font-size:13px}
 .hidden{display:none!important}
 @media(max-width:650px){
-.categories{grid-template-columns:repeat(2,1fr)}
-.search-box{flex-direction:column}
-.search-box button{width:100%}
-h1{font-size:26px}
-.top{justify-content:center;text-align:center}
-.form-grid,.listing-grid{grid-template-columns:1fr}
-.form-grid .full{grid-column:auto}
-.photo-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
-.photo-gallery img{height:130px}
+  .categories{grid-template-columns:repeat(2,1fr)}
+  .search-box{flex-direction:column}
+  .search-box button{width:100%}
+  h1{font-size:26px}
+  .top{justify-content:center;text-align:center}
+  .form-grid,.listing-grid{grid-template-columns:1fr}
+  .form-grid .full{grid-column:auto}
+  .photo-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .photo-gallery img{height:130px}
+  .lightbox-prev{left:5px}
+  .lightbox-next{right:5px}
 }
 </style>
 </head>
 <body>
 <header>
-<div class="top">
-<div>
-<div class="logo">PŁOCK<span>OWO</span></div>
-<div class="tagline">Ogłoszenia z Płocka i okolic</div>
-</div>
-<button class="add-button" onclick="showAccount()">Zaloguj się / Zarejestruj</button>
-</div>
+  <div class="top">
+    <div>
+      <div class="logo">PŁOCK<span>OWO</span></div>
+      <div class="tagline">Ogłoszenia z Płocka i okolic</div>
+    </div>
+    <button class="add-button" onclick="showAccount()">Zaloguj się / Zarejestruj</button>
+  </div>
 </header>
 
 <main>
-<section class="intro">
-<h1>Znajdź to, czego szukasz!</h1>
-<p>Lokalne ogłoszenia. Blisko Ciebie. W jednym miejscu.</p>
-</section>
+  <section class="intro">
+    <h1>Znajdź to, czego szukasz!</h1>
+    <p>Lokalne ogłoszenia. Blisko Ciebie. W jednym miejscu.</p>
+  </section>
 
-<div class="search-box">
-<input id="search" type="text" placeholder="Czego szukasz? Np. mieszkanie, samochód...">
-<button class="search-button" onclick="loadListings()">Szukaj</button>
-</div>
+  <div class="search-box">
+    <input id="search" type="text" placeholder="Czego szukasz? Np. mieszkanie, samochód...">
+    <button class="search-button" onclick="loadListings()">Szukaj</button>
+  </div>
 
-<section>
-<h2>Przeglądaj kategorie</h2>
-<div class="categories">
-<div class="category" onclick="chooseCategory('Mieszkania')"><span class="emoji">🏠</span>Mieszkania</div>
-<div class="category" onclick="chooseCategory('Motoryzacja')"><span class="emoji">🚗</span>Motoryzacja</div>
-<div class="category" onclick="chooseCategory('Usługi')"><span class="emoji">🔧</span>Usługi</div>
-<div class="category" onclick="chooseCategory('Praca')"><span class="emoji">💼</span>Praca</div>
-<div class="category" onclick="chooseCategory('Dom i ogród')"><span class="emoji">🌿</span>Dom i ogród</div>
-<div class="category" onclick="chooseCategory('Elektronika')"><span class="emoji">📱</span>Elektronika</div>
-<div class="category" onclick="chooseCategory('Dla dzieci')"><span class="emoji">🧸</span>Dla dzieci</div>
-<div class="category" onclick="chooseCategory('Pozostałe')"><span class="emoji">📦</span>Pozostałe</div>
-</div>
-</section>
+  <section>
+    <h2>Przeglądaj kategorie</h2>
+    <div class="categories">
+      <div class="category" onclick="chooseCategory('Mieszkania')"><span class="emoji">🏠</span>Mieszkania</div>
+      <div class="category" onclick="chooseCategory('Motoryzacja')"><span class="emoji">🚗</span>Motoryzacja</div>
+      <div class="category" onclick="chooseCategory('Usługi')"><span class="emoji">🔧</span>Usługi</div>
+      <div class="category" onclick="chooseCategory('Praca')"><span class="emoji">💼</span>Praca</div>
+      <div class="category" onclick="chooseCategory('Dom i ogród')"><span class="emoji">🌿</span>Dom i ogród</div>
+      <div class="category" onclick="chooseCategory('Elektronika')"><span class="emoji">📱</span>Elektronika</div>
+      <div class="category" onclick="chooseCategory('Dla dzieci')"><span class="emoji">🧸</span>Dla dzieci</div>
+      <div class="category" onclick="chooseCategory('Pozostałe')"><span class="emoji">📦</span>Pozostałe</div>
+    </div>
+  </section>
 
-<section class="panel hidden" id="account">
-<h2>Konto użytkownika</h2>
-<p class="muted">Zaloguj się lub utwórz konto, aby dodawać ogłoszenia.</p>
-<div class="form-grid">
-<input class="full" id="email" type="email" placeholder="Adres e-mail">
-<input class="full" id="password" type="password" placeholder="Hasło (minimum 6 znaków)">
-</div>
-<div class="form-actions">
-<button class="primary" onclick="signUp()">Utwórz konto</button>
-<button class="secondary" onclick="signIn()">Zaloguj się</button>
-<button class="secondary hidden" id="logoutButton" onclick="signOut()">Wyloguj się</button>
-</div>
-<div id="accountMessage" class="status hidden"></div>
-</section>
+  <section class="panel hidden" id="account">
+    <h2>Konto użytkownika</h2>
+    <p class="muted">Zaloguj się lub utwórz konto, aby dodawać ogłoszenia.</p>
+    <div class="form-grid">
+      <input class="full" id="email" type="email" placeholder="Adres e-mail">
+      <input class="full" id="password" type="password" placeholder="Hasło (minimum 6 znaków)">
+    </div>
+    <div class="form-actions">
+      <button class="primary" onclick="signUp()">Utwórz konto</button>
+      <button class="secondary" onclick="signIn()">Zaloguj się</button>
+      <button class="secondary hidden" id="logoutButton" onclick="signOut()">Wyloguj się</button>
+    </div>
+    <div id="accountMessage" class="status hidden"></div>
+  </section>
 
-<section class="panel hidden" id="addPanel">
-<h2>Dodaj ogłoszenie</h2>
-<p class="muted">Po wysłaniu ogłoszenie będzie oczekiwało na zatwierdzenie.</p>
-<form id="listingForm">
-<div class="form-grid">
-<input class="full" id="title" maxlength="100" required placeholder="Tytuł ogłoszenia">
-<select id="category" required>
-<option value="">Wybierz kategorię</option>
-<option>Mieszkania</option><option>Motoryzacja</option><option>Usługi</option><option>Praca</option>
-<option>Dom i ogród</option><option>Elektronika</option><option>Dla dzieci</option><option>Pozostałe</option>
-</select>
-<input id="price" type="number" min="0" step="0.01" placeholder="Cena w zł (opcjonalnie)">
-<input id="location" required placeholder="Miejscowość">
-<input id="phone" type="tel" placeholder="Telefon kontaktowy">
-<textarea class="full" id="description" rows="4" maxlength="3000" required placeholder="Opis ogłoszenia"></textarea>
-<label class="full" for="listingImages">Zdjęcia ogłoszenia (maksymalnie 10)</label>
-<input class="full" type="file" id="listingImages" accept="image/*" multiple>
-<p class="muted full" id="imageHint">Możesz wybrać maksymalnie 10 zdjęć.</p>
-</div>
-<div class="form-actions">
-<button class="add-button" id="submitListingButton" type="submit">Wyślij ogłoszenie</button>
-</div>
-</form>
-<div id="listingMessage" class="status hidden"></div>
-</section>
+  <section class="panel hidden" id="addPanel">
+    <h2>Dodaj ogłoszenie</h2>
+    <p class="muted">Po wysłaniu ogłoszenie będzie oczekiwało na zatwierdzenie.</p>
+    <form id="listingForm">
+      <div class="form-grid">
+        <input class="full" id="title" maxlength="100" required placeholder="Tytuł ogłoszenia">
+        <select id="category" required>
+          <option value="">Wybierz kategorię</option>
+          <option>Mieszkania</option><option>Motoryzacja</option><option>Usługi</option><option>Praca</option>
+          <option>Dom i ogród</option><option>Elektronika</option><option>Dla dzieci</option><option>Pozostałe</option>
+        </select>
+        <input id="price" type="number" min="0" step="0.01" placeholder="Cena w zł (opcjonalnie)">
+        <input id="location" required placeholder="Miejscowość">
+        <input id="phone" type="tel" placeholder="Telefon kontaktowy">
+        <textarea class="full" id="description" rows="4" maxlength="3000" required placeholder="Opis ogłoszenia"></textarea>
+        <label class="full" for="listingImages">Zdjęcia ogłoszenia (maksymalnie 10)</label>
+        <input class="full" type="file" id="listingImages" accept="image/*" multiple>
+        <p class="muted full" id="imageHint">Możesz wybrać maksymalnie 10 zdjęć.</p>
+      </div>
+      <div class="form-actions">
+        <button class="add-button" id="submitListingButton" type="submit">Wyślij ogłoszenie</button>
+      </div>
+    </form>
+    <div id="listingMessage" class="status hidden"></div>
+  </section>
 
-<section class="panel" id="listings">
-<h2>Najnowsze ogłoszenia</h2>
-<p id="loadingMessage" class="muted">Ładowanie ogłoszeń...</p>
-<div class="listing-grid" id="listingGrid"></div>
-</section>
+  <section class="panel" id="listings">
+    <h2>Najnowsze ogłoszenia</h2>
+    <p id="loadingMessage" class="muted">Ładowanie ogłoszeń...</p>
+    <div class="listing-grid" id="listingGrid"></div>
+  </section>
 
-<section class="info">
-<strong>Twoje lokalne ogłoszenia w PŁOCKOWIE</strong><br>
-Prosto, wygodnie i blisko Ciebie.<br>
-Podstawowe ogłoszenie już od 7,99 zł / 30 dni.
-</section>
+  <section class="info">
+    <strong>Twoje lokalne ogłoszenia w PŁOCKOWIE</strong><br>
+    Prosto, wygodnie i blisko Ciebie.<br>
+    Podstawowe ogłoszenie już od 7,99 zł / 30 dni.
+  </section>
 </main>
+
+<div class="lightbox" id="lightbox" onclick="if(event.target === this) closeLightbox()">
+  <button type="button" class="lightbox-close" aria-label="Zamknij" onclick="closeLightbox()">X</button>
+  <button type="button" class="lightbox-prev" aria-label="Poprzednie zdjęcie" onclick="changeLightboxImage(-1)">❮</button>
+  <img id="lightboxImage" src="" alt="Powiększone zdjęcie">
+  <button type="button" class="lightbox-next" aria-label="Następne zdjęcie" onclick="changeLightboxImage(1)">❯</button>
+  <div class="lightbox-counter" id="lightboxCounter"></div>
+</div>
 
 <footer>© 2026 PŁOCKOWO – Ogłoszenia lokalne z Płocka i okolic</footer>
 
 <section id="adminPanel" style="display:none;padding:20px;margin:20px auto;max-width:900px;">
-<h2>Panel administratora</h2>
-<p>Ogłoszenia oczekujące na zatwierdzenie:</p>
-<div id="adminMessage"></div>
-<div id="pendingListings"></div>
+  <h2>Panel administratora</h2>
+  <p>Ogłoszenia oczekujące na zatwierdzenie:</p>
+  <div id="adminMessage"></div>
+  <div id="pendingListings"></div>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -241,7 +259,7 @@ function getImageUrls(value) {
     if (Array.isArray(parsed)) return parsed.filter(url => typeof url === 'string' && url);
     if (typeof parsed === 'string') return [parsed];
   } catch (_) {}
-  return [text]; // zgodność ze starszymi ogłoszeniami z jednym adresem zdjęcia
+  return [text];
 }
 
 async function uploadListingImages(files, userId) {
@@ -254,9 +272,7 @@ async function uploadListingImages(files, userId) {
       .from(STORAGE_BUCKET)
       .upload(path, file, {cacheControl:'3600', upsert:false, contentType:file.type});
     if (uploadError) {
-      if (uploadedPaths.length) {
-        await db.storage.from(STORAGE_BUCKET).remove(uploadedPaths);
-      }
+      if (uploadedPaths.length) await db.storage.from(STORAGE_BUCKET).remove(uploadedPaths);
       throw new Error(`Nie udało się wysłać pliku "${file.name}": ${uploadError.message}`);
     }
     uploadedPaths.push(path);
@@ -269,6 +285,39 @@ async function uploadListingImages(files, userId) {
   }
   return {publicUrls, uploadedPaths};
 }
+
+/* Powiększanie zdjęć */
+let lightboxUrls = [];
+let lightboxIndex = 0;
+
+function showLightboxImage() {
+  const img = document.getElementById('lightboxImage');
+  img.src = lightboxUrls[lightboxIndex];
+  document.getElementById('lightboxCounter').textContent =
+    `${lightboxIndex + 1} / ${lightboxUrls.length}`;
+}
+function openLightbox(urls, index) {
+  if (!urls || !urls.length) return;
+  lightboxUrls = urls;
+  lightboxIndex = index;
+  showLightboxImage();
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.getElementById('lightboxImage').src = '';
+}
+function changeLightboxImage(direction) {
+  if (!lightboxUrls.length) return;
+  lightboxIndex = (lightboxIndex + direction + lightboxUrls.length) % lightboxUrls.length;
+  showLightboxImage();
+}
+document.addEventListener('keydown', event => {
+  if (!document.getElementById('lightbox').classList.contains('open')) return;
+  if (event.key === 'Escape') closeLightbox();
+  if (event.key === 'ArrowLeft') changeLightboxImage(-1);
+  if (event.key === 'ArrowRight') changeLightboxImage(1);
+});
 
 async function loadListings() {
   const grid = document.getElementById('listingGrid');
@@ -315,22 +364,23 @@ async function loadListings() {
     description.textContent = item.description || '';
     card.append(title, meta, priceEl);
 
-    const urls = getImageUrls(item.image_url);
+    const urls = getImageUrls(item.image_url).slice(0,10);
     if (urls.length) {
       const gallery = document.createElement('div');
       gallery.className = 'photo-gallery';
-      urls.slice(0,10).forEach(url => {
+      urls.forEach((url, index) => {
         const img = document.createElement('img');
         img.src = url;
         img.alt = 'Zdjęcie ogłoszenia';
         img.loading = 'lazy';
+        img.onclick = () => openLightbox(urls, index);
         img.onerror = () => { img.style.display = 'none'; };
         gallery.appendChild(img);
       });
       card.appendChild(gallery);
       const count = document.createElement('div');
       count.className = 'photo-count';
-      count.textContent = `Zdjęć: ${urls.length}`;
+      count.textContent = `Zdjęć: ${getImageUrls(item.image_url).length}`;
       card.appendChild(count);
     }
     card.appendChild(description);
@@ -351,8 +401,8 @@ document.getElementById('listingImages').addEventListener('change', event => {
     hint.textContent = 'Wybrano więcej niż 10 zdjęć. Wybierz maksymalnie 10.';
     return;
   }
-  const tooLarge = files.find(file => !file.type.startsWith('image/'));
-  if (tooLarge) {
+  const notImage = files.find(file => !file.type.startsWith('image/'));
+  if (notImage) {
     event.target.value = '';
     hint.textContent = 'Można dodawać tylko pliki graficzne.';
     return;
@@ -459,15 +509,16 @@ async function loadAdminPanel() {
       const description = document.createElement('p');
       description.textContent = item.description || '';
       card.append(title,description);
-      const urls = getImageUrls(item.image_url);
+      const urls = getImageUrls(item.image_url).slice(0,10);
       if (urls.length) {
         const gallery = document.createElement('div');
         gallery.className = 'photo-gallery';
-        urls.slice(0,10).forEach(url => {
+        urls.forEach((url, index) => {
           const img = document.createElement('img');
           img.src = url;
           img.alt = 'Zdjęcie ogłoszenia';
           img.loading = 'lazy';
+          img.onclick = () => openLightbox(urls, index);
           gallery.appendChild(img);
         });
         card.appendChild(gallery);
