@@ -145,11 +145,11 @@ footer{border-top:1px solid #e8edf4;margin-top:24px}
 }
 
 
-.listing-card{cursor:pointer}
+.listing-card{cursor:pointer}\n.listing-detail-button{display:inline-block;cursor:pointer}\n.detail-overlay{visibility:hidden}.detail-overlay.open{visibility:visible}
 .listing-card:focus-visible{outline:3px solid rgba(255,150,62,.55);outline-offset:3px}
 .listing-open-hint{margin-top:12px;color:#d87525;font-weight:700;font-size:13px}
 .detail-overlay{display:none;position:fixed;inset:0;z-index:8000;background:rgba(9,20,36,.68);padding:22px;overflow:auto;align-items:flex-start;justify-content:center}
-.detail-overlay.open{display:flex}
+.detail-overlay.open{display:flex!important;visibility:visible;opacity:1}
 .detail-box{position:relative;background:#fff;color:#17243b;width:min(760px,100%);margin:auto;border-radius:18px;padding:26px;box-shadow:0 24px 70px rgba(0,0,0,.28)}
 .detail-close{position:absolute;right:14px;top:14px;background:#edf1f7;color:#142b4d;font-size:20px;padding:8px 13px}
 .detail-back{background:#edf1f7;color:#142b4d;margin-bottom:18px}
@@ -275,7 +275,7 @@ footer{border-top:1px solid #e8edf4;margin-top:24px}
 </main>
 
 
-<div class="detail-overlay" id="listingDetail" onclick="if(event.target===this) closeListingDetail()">
+<div class="detail-overlay" id="listingDetail" aria-hidden="true" onclick="if(event.target===this) closeListingDetail()">
   <section class="detail-box" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
     <button class="detail-close" type="button" aria-label="Zamknij" onclick="closeListingDetail()">✕</button>
     <button class="detail-back" type="button" onclick="closeListingDetail()">← Wróć do ogłoszeń</button>
@@ -411,9 +411,20 @@ function openListingDetail(item){
   if(item.phone){
     const phone=document.createElement('a');phone.className='detail-phone';phone.href='tel:'+String(item.phone).replace(/[^\d+]/g,'');phone.textContent='Zadzwoń: '+item.phone;root.appendChild(phone);
   }
-  const overlay=document.getElementById('listingDetail');overlay.classList.add('open');document.body.style.overflow='hidden';
+  const overlay=document.getElementById('listingDetail');
+  overlay.classList.add('open');
+  overlay.setAttribute('aria-hidden','false');
+  document.body.style.overflow='hidden';
+  const closeButton=overlay.querySelector('.detail-close');
+  if(closeButton) closeButton.focus();
 }
-function closeListingDetail(){document.getElementById('listingDetail').classList.remove('open');document.body.style.overflow=''}
+function closeListingDetail(){
+  const overlay=document.getElementById('listingDetail');
+  if(!overlay)return;
+  overlay.classList.remove('open');
+  overlay.setAttribute('aria-hidden','true');
+  document.body.style.overflow='';
+}
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeListingDetail()});
 
 async function loadListings(){
@@ -435,7 +446,14 @@ async function loadListings(){
     const price=document.createElement('div');price.className='price';price.textContent=item.price===null?'Cena do uzgodnienia':Number(item.price).toLocaleString('pl-PL')+' zł';
     const desc=document.createElement('p');desc.textContent=item.description||'';
     card.append(title,meta,price);addGallery(card,getImageUrls(item.image_url).slice(0,10));card.appendChild(desc);
-    const hint=document.createElement('div');hint.className='listing-open-hint';hint.textContent='Kliknij, aby zobaczyć szczegóły →';card.appendChild(hint);
+    const hint=document.createElement('div');hint.className='listing-open-hint';hint.textContent='Kliknij ogłoszenie, aby zobaczyć szczegóły';card.appendChild(hint);
+    const openButton=document.createElement('button');
+    openButton.type='button';
+    openButton.className='primary listing-detail-button';
+    openButton.textContent='Zobacz ogłoszenie →';
+    openButton.style.marginTop='10px';
+    openButton.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();openListingDetail(item);});
+    card.appendChild(openButton);
     grid.appendChild(card);
   });
 }
